@@ -9,7 +9,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from .bench import Comparison, compare, load_rounds, regressions
+from .bench import Comparison, compare_passes, load_passes, regressions, to_confirm, unpaired_passes
 from .findings import (
     Finding,
     TargetResult,
@@ -30,6 +30,7 @@ PYPI_RELEASE_URL = "https://pypi.org/pypi/pyspark/{version}/json"
 OUTCOMES = ("success", "failure", "skipped")
 TESTS_PASSED = {"success": True, "failure": False, "skipped": None}
 MAX_READ_BYTES = 2_000_000
+NO_SHARED_PASS = "no benchmark pass produced results on both sides"
 
 
 def resolve(pyproject: Path) -> dict:
@@ -48,16 +49,23 @@ def _cmd_resolve(args: argparse.Namespace) -> int:
 
 
 def _cmd_compare(args: argparse.Namespace) -> int:
-    rows = [] if args.skip else compare(load_rounds(args.baseline), load_rounds(args.target))
+    rows: list[Comparison] = []
+    if not args.skip:
+        for number in unpaired_passes(args.baseline, args.target):
+            print(f"pass {number} has results on one side only and was not compared", file=sys.stderr)
+        rows = compare_passes(load_passes(args.baseline, args.target))
+    skipped = args.skip or (None if rows else NO_SHARED_PASS)
     result = {
         "baseline": args.baseline_version,
         "target": args.target_version,
-        "skipped": args.skip,
+        "skipped": skipped,
         "python": args.python or None,
         "rows": [row.to_json() for row in rows],
     }
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     for name in regressions(rows):
+        print(f"regression in more than half of the passes: {name}", file=sys.stderr)
+    for name in to_confirm(rows):
         print(name)
     return 0
 
@@ -197,10 +205,14 @@ def _parser() -> argparse.ArgumentParser:
     resolve_cmd.set_defaults(func=_cmd_resolve)
 
     compare_cmd = commands.add_parser(
-        "compare", help="compare benchmark medians, write JSON, print regressed node ids one per line"
+        "compare", help="compare benchmark passes, write JSON, print node ids to confirm one per line"
     )
-    compare_cmd.add_argument("--baseline", type=Path, nargs="+", help="baseline --benchmark-json files")
-    compare_cmd.add_argument("--target", type=Path, nargs="+", help="target --benchmark-json files")
+    compare_cmd.add_argument(
+        "--baseline", type=Path, nargs="+", help="baseline --benchmark-json files, one per pass, named *-<pass>.json"
+    )
+    compare_cmd.add_argument(
+        "--target", type=Path, nargs="+", help="target --benchmark-json files, one per pass, named *-<pass>.json"
+    )
     compare_cmd.add_argument("--baseline-version")
     compare_cmd.add_argument("--target-version")
     compare_cmd.add_argument("--python", help="Python both sides ran on; empty means unknown")

@@ -320,12 +320,12 @@ jobs:
             --python "$BENCH_PYTHON" --baseline-version "$BASELINE" --target-version "$TARGET" \
             --out comparison.json > regressed.txt
           if [ -s regressed.txt ]; then
-            echo "Regressed, confirming:"
+            echo "Over 1.10 by median, confirming:"
             cat regressed.txt
             echo "confirm=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Re-run only the flagged benchmarks once more on each side, then compare all six files.
+      # Re-run only the ids over 1.10 by median once more on each side, then compare all six files.
       - name: Confirmation pass (baseline)
         if: steps.compare.outputs.confirm == 'true'
         continue-on-error: true
@@ -367,7 +367,7 @@ jobs:
           PYTHONPATH=scripts "$TOOLS_PY" -m spark_canary compare --baseline "${base[@]}" --target "${target[@]}" \
             --python "$BENCH_PYTHON" --baseline-version "$BASELINE" --target-version "$TARGET" \
             --out comparison.json > confirmed.txt
-          echo "Still regressed after confirmation:"
+          echo "Over 1.10 by median after confirmation (issues file only those over it in more than half of the passes, see stderr above):"
           cat confirmed.txt
       - uses: actions/upload-artifact@v7
         if: always()
