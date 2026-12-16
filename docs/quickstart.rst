@@ -20,27 +20,27 @@ Compatibility Matrix
      - 3.11, 3.12
      - 1.24 to <2 (1.26.4)
      - 1.5 to <4 (3.0.6)
-     - 12 to <27 (26.0.1)
+     - 12 to <26 (25.0.1)
    * - **4.0.x**
      - 3.11, 3.12, 3.13
      - 1.24 to <3 (2.5.5)
      - 2.0 to <4 (3.1.2)
-     - 12 to <27 (26.0.1)
+     - 12 to <26 (25.0.1)
    * - **4.1.x**
      - 3.11, 3.12, 3.13
      - 1.24 to <3 (2.5.5)
      - 2.2 to <4 (3.1.2)
-     - 15 to <27 (26.0.1)
+     - 15 to <26 (25.0.1)
    * - **4.2.x**
      - 3.11, 3.12, 3.13
      - 1.24 to <3 (2.5.5)
      - 2.2 to <4 (3.1.2)
-     - 18 to <27 (26.0.1)
+     - 18 to <26 (25.0.1)
    * - **4.3.x**
      - 3.11, 3.12, 3.13
      - 1.24 to <3 (2.5.5)
      - 2.2 to <4 (3.1.2)
-     - 18 to <27 (26.0.1)
+     - 18 to <26 (25.0.1)
 
 Each range is what pip may install: the lower bound is the higher of PySpark's ``[sql]``
 floor and spark-bestfit's own, and the upper bound is spark-bestfit's cap (or PySpark's
