@@ -20,33 +20,33 @@ Compatibility Matrix
      - 3.11, 3.12
      - 1.24 to <2 (1.26.4)
      - 1.5 to <4 (3.0.6)
-     - 12 to <19 (18.1.0)
+     - 12 to <26 (25.0.1)
    * - **4.0.x**
      - 3.11, 3.12, 3.13
-     - 1.24 to <3 (2.5.4)
-     - 2.0 to <4 (3.1.0)
-     - 12 to <19 (18.1.0)
+     - 1.24 to <3 (2.5.5)
+     - 2.0 to <4 (3.1.2)
+     - 12 to <26 (25.0.1)
    * - **4.1.x**
      - 3.11, 3.12, 3.13
-     - 1.24 to <3 (2.5.4)
-     - 2.2 to <4 (3.1.0)
-     - 15 to <19 (18.1.0)
+     - 1.24 to <3 (2.5.5)
+     - 2.2 to <4 (3.1.2)
+     - 15 to <26 (25.0.1)
    * - **4.2.x**
      - 3.11, 3.12, 3.13
-     - 1.24 to <3 (2.5.4)
-     - 2.2 to <4 (3.1.0)
-     - 18 to <19 (18.1.0)
+     - 1.24 to <3 (2.5.5)
+     - 2.2 to <4 (3.1.2)
+     - 18 to <26 (25.0.1)
    * - **4.3.x**
      - 3.11, 3.12, 3.13
-     - 1.24 to <3 (2.5.4)
-     - 2.2 to <4 (3.1.0)
-     - 18 to <19 (18.1.0)
+     - 1.24 to <3 (2.5.5)
+     - 2.2 to <4 (3.1.2)
+     - 18 to <26 (25.0.1)
 
 Each range is what pip may install: the lower bound is the higher of PySpark's ``[sql]``
 floor and spark-bestfit's own, and the upper bound is spark-bestfit's cap (or PySpark's
 ``[sql]`` cap when that is lower, as for NumPy on 3.5). The version in brackets is what pip
-picked with ``pyspark[sql]==<patch>`` for the newest patch of each minor (3.5.9, 4.0.5, 4.1.4,
-4.2.1, 4.3.0) in November 2026. The Python column lists the versions both PySpark and
+picked with ``pyspark[sql]==<patch>`` for the newest patch of each minor (3.5.10, 4.0.5, 4.1.4,
+4.2.1, 4.3.0) in December 2026. The Python column lists the versions both PySpark and
 spark-bestfit declare support for, plus any that CI tests for that Spark line.
 ``pip install spark-bestfit[spark]`` picks matching versions on its own, except NumPy on
 Spark 3.5 (see the note below). A weekly canary tests every Spark minor from 3.5 up.
