@@ -288,7 +288,7 @@ def test_names_with_backticks_pipes_and_mentions_are_escaped():
     assert "``" in finding.body
     bench_rows = [line for line in bench.body.splitlines() if "test_x" in line]
     assert bench_rows
-    assert all(line.count("|") - line.count("\\|") == 5 for line in bench_rows)
+    assert all(line.count("|") - line.count("\\|") == 6 for line in bench_rows)
     assert "@someone" not in bench.body
 
 
@@ -327,12 +327,34 @@ def test_bench_regression_finding_orders_sections():
     [finding] = findings_for_bench(rows, "4.0.1", "4.1.1", RUN_URL)
 
     assert (finding.title, finding.labels) == (REGRESSION, ("spark-canary", "performance"))
-    assert "| benchmark | baseline median (s) | target median (s) | ratio |" in finding.body
     body = finding.body
+    assert "| benchmark | baseline median (s) | target median (s) | per-pass ratios | lower median ratio |" in body
     assert body.index("bench_slow") < body.index("bench_fast") < body.index("bench_gone")
     assert "bench_flat" not in body
     assert "1.50" in body
     assert RUN_URL in body
+
+
+def test_bench_table_lists_per_pass_ratios():
+    rows = [
+        Comparison("bench_slow", 1.691, 1.981, (1.15, 1.193, 1.2)),
+        Comparison("only_target", None, 1.0),
+        Comparison("no_shared_pass", 1.0, 2.0, ()),
+    ]
+
+    [finding] = findings_for_bench(rows, "4.0.1", "4.1.1", RUN_URL)
+
+    assert "| 1.6910 | 1.9810 | 1.15 / 1.19 / 1.20 | 1.19 |" in finding.body
+    assert "| n/a | 1.0000 | n/a | n/a |" in finding.body
+    assert "| 1.0000 | 2.0000 | n/a | n/a |" in finding.body
+
+
+def test_bench_body_explains_the_ratio():
+    [finding] = findings_for_bench([Comparison("bench_slow", 1.0, 1.5, (1.5,))], "4.0.1", "4.1.1", RUN_URL)
+
+    assert "more than 10% slower than on pyspark 4.0.1 in more than half of the passes" in finding.body
+    assert "(each pass runs the baseline and then the target, same Python and runner)." in finding.body
+    assert "interleaved" not in finding.body
 
 
 def test_bench_no_regression_no_finding():
@@ -346,7 +368,9 @@ def test_bench_body_lists_missing():
 
     [finding] = findings_for_bench(rows, "4.0.1", "4.1.1", RUN_URL)
 
-    assert "only_target" in finding.body
+    assert "### Not compared (1)" in finding.body
+    assert "Missing on one side" not in finding.body
+    assert finding.body.index("### Not compared") < finding.body.index("only_target")
 
 
 def test_bench_fingerprint_ignores_ratios_and_run_url():

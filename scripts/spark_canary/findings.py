@@ -353,13 +353,21 @@ def _median(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.4f}"
 
 
+def _pass_ratios(row: Comparison) -> str:
+    return " / ".join(f"{ratio:.2f}" for ratio in row.pass_ratios or ()) or "n/a"
+
+
 def _bench_table(heading: str, rows: list[Comparison]) -> str:
-    lines = [f"### {heading} ({len(rows)})", "| benchmark | baseline median (s) | target median (s) | ratio |"]
-    lines.append("|---|---|---|---|")
+    lines = [
+        f"### {heading} ({len(rows)})",
+        "| benchmark | baseline median (s) | target median (s) | per-pass ratios | lower median ratio |",
+        "|---|---|---|---|---|",
+    ]
     for row in rows:
         ratio = "n/a" if row.ratio is None else f"{row.ratio:.2f}"
         name = _code(row.name, in_table=True)
-        lines.append(f"| {name} | {_median(row.baseline_median)} | {_median(row.target_median)} | {ratio} |")
+        medians = f"{_median(row.baseline_median)} | {_median(row.target_median)}"
+        lines.append(f"| {name} | {medians} | {_pass_ratios(row)} | {ratio} |")
     return "\n".join(lines)
 
 
@@ -389,8 +397,8 @@ def findings_for_bench(
         return []
     same_python = f"both on Python {_cell(str(python))}" if python else "same Python"
     sections = [
-        f"Benchmarks on pyspark {target} are more than 10% slower than on pyspark {baseline} "
-        f"(median over interleaved passes, {same_python} and runner).",
+        f"Benchmarks on pyspark {target} are more than 10% slower than on pyspark {baseline} in more than half "
+        f"of the passes (each pass runs the baseline and then the target, {same_python} and runner).",
         f"Run: {run_url}",
     ]
     if baseline_packages or target_packages:
@@ -399,7 +407,7 @@ def findings_for_bench(
     if by_status["speedup"]:
         sections.append(_bench_table("Speedups", by_status["speedup"]))
     if by_status["missing"]:
-        sections.append(_bench_table("Missing on one side", by_status["missing"]))
+        sections.append(_bench_table("Not compared", by_status["missing"]))
     details = "\n".join(sorted(row.name for row in by_status["regression"]))
     body, fingerprint = _assemble(details, sections)
     return [Finding(regression_title(target, baseline), (CANARY_LABEL, "performance"), body, fingerprint)]
